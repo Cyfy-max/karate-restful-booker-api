@@ -1,0 +1,22 @@
+# build output
+target/
+*.class
+*.log
+*.hprof
+logs/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+
+# local overrides, never commit credentials
+.env
+.env.local
+*-local.properties

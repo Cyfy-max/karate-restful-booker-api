@@ -1,0 +1,122 @@
+name: API Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    # nightly run against the public instance to catch regressions
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to run the suite against'
+        required: true
+        default: qa
+        type: choice
+        # the local environment needs a running instance, it is covered by the
+        # local-instance-tests job
+        options: [ dev, qa ]
+      tags:
+        description: 'Optional tag filter, for example @smoke'
+        required: false
+        default: ''
+        type: string
+
+# the workflow only needs to read the repository
+permissions:
+  contents: read
+
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-tests:
+    name: Karate API test suite (${{ github.event.inputs.environment || 'qa' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Run API tests
+        env:
+          KARATE_ENV: ${{ github.event.inputs.environment || 'qa' }}
+          KARATE_TAGS: ${{ github.event.inputs.tags }}
+        run: |
+          if [ -n "$KARATE_TAGS" ]; then
+            mvn -B -Dkarate.env="$KARATE_ENV" -Dtags="$KARATE_TAGS" clean verify
+          else
+            mvn -B -Dkarate.env="$KARATE_ENV" clean verify
+          fi
+
+      - name: Upload Karate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karate-reports
+          path: target/karate-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  local-instance-tests:
+    name: Karate API test suite (local instance)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # the public deployment rejects booking updates and deletes with 403,
+      # a local instance is needed to cover the full CRUD lifecycle
+      - name: Start a local restful-booker instance
+        run: |
+          node tools/local-instance/server.js &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:3002/ping > /dev/null; then
+              echo "local instance is up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "the local instance did not come up"
+          exit 1
+
+      - name: Run API tests against the local instance
+        run: mvn -B -Dkarate.env=local clean verify
+
+      - name: Upload Karate reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karate-reports-local
+          path: target/karate-reports/
+          retention-days: 14
+          if-no-files-found: ignore

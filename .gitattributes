@@ -1,0 +1,10 @@
+# keep line endings stable across platforms
+* text=auto eol=lf
+
+*.java   text diff=java
+*.js     text diff=javascript
+*.json   text
+*.feature text
+*.xml    text
+*.yml    text
+*.md     text

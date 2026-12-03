@@ -1,0 +1,131 @@
+{
+  "valid": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "validPremium": {
+    "firstname": "Alice",
+    "lastname": "Wonderland",
+    "totalprice": 499,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2025-06-01",
+      "checkout": "2025-06-10"
+    }
+  },
+
+  "validLongStay": {
+    "firstname": "Marco",
+    "lastname": "Rossi",
+    "totalprice": 275,
+    "depositpaid": false,
+    "bookingdates": {
+      "checkin": "2025-09-10",
+      "checkout": "2025-10-10"
+    }
+  },
+
+  "missingFirstName": {
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "missingLastName": {
+    "firstname": "Jim",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "nullFirstName": {
+    "firstname": null,
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "missingBookingDates": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true
+  },
+
+  "bookingDatesAsArray": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": [
+      {
+        "checkin": "2024-01-01",
+        "checkout": "2024-01-05"
+      }
+    ]
+  },
+
+  "invalidCheckinDate": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "01-01-2024",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "invalidCheckoutDate": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-13-45"
+    }
+  },
+
+  "negativeTotalPrice": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": -50,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-01-01",
+      "checkout": "2024-01-05"
+    }
+  },
+
+  "checkoutBeforeCheckin": {
+    "firstname": "Jim",
+    "lastname": "Brown",
+    "totalprice": 111,
+    "depositpaid": true,
+    "bookingdates": {
+      "checkin": "2024-06-10",
+      "checkout": "2024-06-01"
+    }
+  },
+
+  "emptyPayload": {}
+}
